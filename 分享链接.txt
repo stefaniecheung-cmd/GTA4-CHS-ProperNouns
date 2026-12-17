@@ -1,22 +1,20 @@
-﻿# 分享链接（GTA4 汉化补丁之补丁 · 含AI翻译 v1.0）
-
-## 网盘（百度网盘）
-
-通过网盘分享的文件：**GTA4汉化补丁之补丁（含AI翻译）v1.0.zip**
-
-- 链接：https://pan.baidu.com/s/1YLMsVCKzbsIls-rxeBAvOQ?pwd=db7t
-- 提取码：**db7t**
+# 分享链接（GTA4 汉化补丁之补丁 · 含 AI 翻译 v2.3）
 
 ## GitHub
 
-- 仓库：https://github.com/ghh-6/GTA4-CHS-ProperNouns
-- 发布页（Release）：https://github.com/ghh-6/GTA4-CHS-ProperNouns/releases/tag/v1.0
-- **直接下载 zip**：https://github.com/ghh-6/GTA4-CHS-ProperNouns/releases/download/v1.0/GTA4-CHS-ProperNouns-v1.0.zip
+- 主仓库（数据 / 脚本 / 文档）：https://github.com/stefaniecheung-cmd/GTA4.CHS
+- 专有名词与发布仓库：https://github.com/stefaniecheung-cmd/GTA4-CHS-ProperNouns
+- 变更摘要：https://github.com/stefaniecheung-cmd/GTA4-CHS-ProperNouns/blob/main/docs/V23-%E5%8F%98%E6%9B%B4%E6%91%98%E8%A6%81.md
+- （压缩包上传后，把 Release 下载链接补在这里）
 
-## 使用前必读
+## 网盘
 
-1. **必须先安装原汉化补丁（2024-09-13 版）**——本补丁是"补丁的补丁"，不含原补丁文件。
-   原补丁获取：GitHub https://github.com/ckeleshi/GTA4.CHS ／ 官网 https://b9348.pages.dev/
-2. 把 zip **解压到一个独立文件夹**（不要解压进游戏目录），双击其中的 `安装.bat` ——
-   它会自动定位游戏本体，不需要放进游戏目录。
-3. 本补丁免费，仅供交流学习；请勿用于任何商业用途。详见包内 声明.txt。
+- （v2.3 压缩包上传后，把分享链接与提取码补在这里）
+
+## 本期对应上游
+
+- 上游原汉化补丁：2026-11-16 第十二版（GTA4.CHS.asi 269,824 字节）
+- 已吸收：上游 22 条译文更新（20 采纳 / 2 条保留我方）
+- 已落地：九项译名修订（三章 508 条）
+- 发布包：GTA4汉化补丁之补丁（含AI翻译）v2.3.zip（61 条目 / 22,073,962 字节）
+  MD5 5e8275f44c353534c0ff1921c9df6b71
