@@ -3,8 +3,7 @@
 ## GitHub
 
 - 主仓库（数据 / 脚本 / 文档）：https://github.com/stefaniecheung-cmd/GTA4.CHS
-- 专有名词与发布仓库：https://github.com/stefaniecheung-cmd/GTA4-CHS-ProperNouns
-- 变更摘要：https://github.com/stefaniecheung-cmd/GTA4-CHS-ProperNouns/blob/main/docs/V23-%E5%8F%98%E6%9B%B4%E6%91%98%E8%A6%81.md
+- 专有名词对照仓库：https://github.com/stefaniecheung-cmd/GTA4-CHS-ProperNouns
 - （压缩包上传后，把 Release 下载链接补在这里）
 
 ## 网盘
@@ -16,5 +15,3 @@
 - 上游原汉化补丁：2026-11-16 第十二版（GTA4.CHS.asi 269,824 字节）
 - 已吸收：上游 22 条译文更新（20 采纳 / 2 条保留我方）
 - 已落地：九项译名修订（三章 508 条）
-- 发布包：GTA4汉化补丁之补丁（含AI翻译）v2.3.zip（61 条目 / 22,073,962 字节）
-  MD5 5e8275f44c353534c0ff1921c9df6b71

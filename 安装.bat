@@ -1,11 +1,12 @@
 @echo off
 chcp 936 >nul
 setlocal enabledelayedexpansion
-title GTA4 汉化补完补丁 v1.0 安装
+title GTA4 三章简中汉化包 安装
 echo ============================================================
-echo   GTA4 简中补丁之补丁（含AI翻译）v1.0  安装程序
-echo   内容：专有名词 + 1611 条整句补译 + 字库扩充 + 地图区名修复
-echo   前提：已安装原汉化补丁 2024-09-13 版；不修改 GTA4.CHS.asi
+echo   GTA4 三章简中汉化包  安装程序
+echo   内容：主补丁 GTA4.CHS.asi + 字符表 + 三章字库图集 +
+echo         三章译文字典 gxt + 地图区名修复插件 mapfix.asi
+echo   本包自带汉化补丁本体，无需另装原补丁
 echo   支持自动定位游戏目录，无需把本文件夹放进游戏目录
 echo ============================================================
 echo.
@@ -13,6 +14,16 @@ set "PKG=%~dp0"
 set "FAILED=0"
 rem ---- 自动定位游戏本体（以 GTAIV.exe 为准）----
 set "GAME="
+rem ---- 优先使用同目录 游戏路径.txt 里写的游戏目录 ----
+if exist "%PKG%游戏路径.txt" (
+  for /f "usebackq eol=# delims=" %%L in ("%PKG%游戏路径.txt") do (
+    if not defined GAME (
+      set "CAND=%%~L"
+      call :trygame
+    )
+  )
+  if defined GAME echo [信息] 已按 游戏路径.txt 定位游戏。
+)
 set "CAND=%PKG%.."
 call :trygame
 set "CAND=%PKG%..\..\GTAIV"
@@ -25,7 +36,7 @@ if not defined GAME (
   if defined CAND call :trygame
 )
 if not defined GAME for /f "tokens=2*" %%a in ('reg query "HKCU\Software\Valve\Steam" /v SteamPath 2^>nul') do set "STEAM=%%b"
-if not defined GAME if not defined STEAM set "STEAM=C:\Program Files (x86)\Steam"
+if not defined STEAM set "STEAM=C:\Program Files (x86)\Steam"
 if not defined GAME (
   set "STEAM=!STEAM:/=\!"
   call :trysteam "!STEAM!"
@@ -43,61 +54,53 @@ if not defined GAME (
 )
 echo [信息] 游戏目录：!GAME!
 echo.
-rem ---- 检测原汉化补丁：认游戏目录 plugins\GTA4.CHS.asi（原补丁实际安装位置），兼容根目录 ----
-if exist "!GAME!\plugins\GTA4.CHS.asi" goto orig_ok
-if exist "!GAME!\GTA4.CHS.asi" goto orig_ok
-echo [错误] 未检测到原汉化补丁：游戏目录及其 plugins 子目录都缺少 GTA4.CHS.asi。
-echo        本补丁是补丁的补丁，必须先安装原汉化补丁
-echo        2024-09-13 版，无名汉化组立项、GTA4 贴吧吧友接手完成。
-echo.
-echo        原汉化补丁获取链接：
-echo        GitHub：https://github.com/ckeleshi/GTA4.CHS
-echo        官　网：https://b9348.pages.dev/
-echo.
-pause
-exit /b 1
-:orig_ok
-echo [信息] 已检测到原汉化补丁。
-echo.
-rem ---- 防呆：包被解压进游戏目录本身时，源=目标，copy 会报“文件无法自身复制” ----
+rem ---- 防呆：包被解压进游戏目录本身时，源=目标 ----
 for %%I in ("%PKG%.") do set "PKGN=%%~fI"
 for %%I in ("!GAME!.") do set "GAMEN=%%~fI"
 if /i "!PKGN!"=="!GAMEN!" (
   echo [错误] 检测到补丁包被解压进了游戏目录本身（安装.bat 与 GTAIV.exe 在同一个目录）。
-  echo        这样“复制到游戏目录”就变成了复制到自己，永远装不上；
-  echo        而且这种情况下运行 卸载.bat 会把补丁还原掉。
-  echo.
-  echo        解决办法：
-  echo        1. 把补丁 zip 重新解压到一个【独立文件夹】（例如桌面新建一个）；
-  echo        2. 双击那个文件夹里的 安装.bat —— 它会自动找到游戏目录，不需要放进游戏目录。
+  echo        请把压缩包重新解压到一个【独立文件夹】，再双击其中的 安装.bat。
   echo.
   pause
   exit /b 1
 )
+rem ---- ASI 加载器：游戏目录完全没有时，自动补一个 32 位版 ----
+if not exist "!GAME!\dinput8.dll" (
+  if exist "%PKG%ASI加载器\dinput8.dll" (
+    copy /y "%PKG%ASI加载器\dinput8.dll" "!GAME!\dinput8.dll" >nul
+    if errorlevel 1 (echo [警告] 自动安装 ASI 加载器失败，请手动把 ASI加载器\dinput8.dll 复制到游戏目录) else (echo [补充] 游戏目录原先没有 dinput8.dll，已安装包内 32 位 ASI 加载器)
+  ) else (
+    echo [警告] 游戏目录没有 dinput8.dll，包内也没有备用加载器：所有 .asi 都不会加载。
+  )
+) else (
+  echo [跳过] 已存在 dinput8.dll；若进游戏仍全是英文，请运行 检查环境.bat 核对它是否为 32 位。
+)
+rem ---- 复制主补丁与 plugins 数据文件 ----
+set "REL=plugins\GTA4.CHS.asi"
+call :copy_plugin
 set "REL=plugins\GTA4.CHS\char_table.dat"
-set "BAK=_ORIGINAL_char_table.dat"
-call :one
+call :copy_plugin
+set "REL=plugins\GTA4.CHS\whm_table.dat"
+call :copy_plugin
+set "REL=plugins\GTA4.CHS\custom_translations.json"
+call :copy_plugin
+set "REL=plugins\mapfix.asi"
+call :copy_plugin
+rem ---- 覆盖三章字典与字库图集（update 层）----
 set "REL=update\pc\textures\fonts.wtd"
-set "BAK=_ORIGINAL_fonts_pc.wtd"
-call :one
+call :copy_over
 set "REL=update\TLAD\pc\textures\fonts.wtd"
-set "BAK=_ORIGINAL_fonts_tlad.wtd"
-call :one
+call :copy_over
 set "REL=update\TBoGT\pc\textures\fonts.wtd"
-set "BAK=_ORIGINAL_fonts_tbogt.wtd"
-call :one
+call :copy_over
 set "REL=update\common\text\american.gxt"
-set "BAK=_ORIGINAL_american.gxt"
-call :one
+call :copy_over
 set "REL=update\TLAD\common\text\american.gxt"
-set "BAK=_ORIGINAL_american_tlad.gxt"
-call :one
+call :copy_over
 set "REL=update\TBoGT\common\text\american.gxt"
-set "BAK=_ORIGINAL_american_tbogt.gxt"
-call :one
-attrib -r "!GAME!\plugins\mapfix.asi" >nul 2>nul
-copy /y "%PKG%plugins\mapfix.asi" "!GAME!\plugins\mapfix.asi" >nul
-if errorlevel 1 (echo [失败] plugins\mapfix.asi —— 系统返回： & copy /y "%PKG%plugins\mapfix.asi" "!GAME!\plugins\mapfix.asi" & set /a FAILED+=1) else (echo [成功] plugins\mapfix.asi)
+call :copy_over
+set "REL=update\common\text\americanFF.gxt"
+call :copy_over
 echo.
 if not "!FAILED!"=="0" (
   echo [错误] 有 !FAILED! 个文件写入失败，补丁未完整安装！
@@ -132,11 +135,16 @@ if exist "%CAND%\GTAIV.exe" set "GAME=%CAND%" & exit /b 0
 if exist "%CAND%\GTAIV\GTAIV.exe" set "GAME=%CAND%\GTAIV"
 exit /b 0
 
-:one
-if not exist "!GAME!\%REL%" echo [错误] 游戏目录缺少 %REL% ，原汉化补丁可能不完整。 & pause & exit 1
-if exist "%PKG%%BAK%" goto one_copy
-copy /y "!GAME!\%REL%" "%PKG%%BAK%" >nul && echo [备份] %BAK%
-:one_copy
+:copy_plugin
+if not exist "!GAME!\plugins" mkdir "!GAME!\plugins"
+attrib -r "!GAME!\%REL%" >nul 2>nul
+copy /y "%PKG%%REL%" "!GAME!\%REL%" >nul
+if errorlevel 1 (echo [失败] %REL% —— 系统返回： & copy /y "%PKG%%REL%" "!GAME!\%REL%" & set /a FAILED+=1) else (echo [成功] %REL%)
+exit /b 0
+
+:copy_over
+for %%F in ("!GAME!\%REL%") do set "OD=%%~dpF"
+if not exist "!OD!" mkdir "!OD!"
 attrib -r "!GAME!\%REL%" >nul 2>nul
 copy /y "%PKG%%REL%" "!GAME!\%REL%" >nul
 if errorlevel 1 (echo [失败] %REL% —— 系统返回： & copy /y "%PKG%%REL%" "!GAME!\%REL%" & set /a FAILED+=1) else (echo [成功] %REL%)

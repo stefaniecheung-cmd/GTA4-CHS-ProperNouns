@@ -1,10 +1,11 @@
 @echo off
 chcp 936 >nul
 setlocal enabledelayedexpansion
-title GTA4 汉化补完补丁 v1.0 卸载
+title GTA4 三章简中汉化包 卸载
 echo ============================================================
-echo   GTA4 简中补丁之补丁 v1.0  卸载程序
-echo   功能：把 7 个文件还原为原汉化补丁版本，并删除 mapfix.asi
+echo   GTA4 三章简中汉化包  卸载程序
+echo   功能：还原 update 目录 6 个原版基底，删除主补丁 GTA4.CHS.asi、
+echo         plugins\GTA4.CHS 数据文件夹与 mapfix.asi
 echo ============================================================
 echo.
 set "PKG=%~dp0"
@@ -23,7 +24,7 @@ if not defined GAME (
   if defined CAND call :trygame
 )
 if not defined GAME for /f "tokens=2*" %%a in ('reg query "HKCU\Software\Valve\Steam" /v SteamPath 2^>nul') do set "STEAM=%%b"
-if not defined GAME if not defined STEAM set "STEAM=C:\Program Files (x86)\Steam"
+if not defined STEAM set "STEAM=C:\Program Files (x86)\Steam"
 if not defined GAME (
   set "STEAM=!STEAM:/=\!"
   call :trysteam "!STEAM!"
@@ -41,9 +42,7 @@ if not defined GAME (
 )
 echo [信息] 游戏目录：!GAME!
 echo.
-set "REL=plugins\GTA4.CHS\char_table.dat"
-set "BAK=_ORIGINAL_char_table.dat"
-call :back
+rem ---- 还原 update 目录原版基底 ----
 set "REL=update\pc\textures\fonts.wtd"
 set "BAK=_ORIGINAL_fonts_pc.wtd"
 call :back
@@ -62,15 +61,19 @@ call :back
 set "REL=update\TBoGT\common\text\american.gxt"
 set "BAK=_ORIGINAL_american_tbogt.gxt"
 call :back
+rem ---- 删除主补丁与数据文件夹 ----
+if exist "!GAME!\update\common\text\americanFF.gxt" (del /f /q "!GAME!\update\common\text\americanFF.gxt" && echo [成功] 已删除 update\common\text\americanFF.gxt || (echo [失败] 删除 update\common\text\americanFF.gxt 失败 & set /a FAILED+=1))
+if exist "!GAME!\plugins\GTA4.CHS.asi" (del /f /q "!GAME!\plugins\GTA4.CHS.asi" && echo [成功] 已删除 plugins\GTA4.CHS.asi || (echo [失败] 删除 plugins\GTA4.CHS.asi 失败 & set /a FAILED+=1))
+if exist "!GAME!\plugins\GTA4.CHS" (rmdir /s /q "!GAME!\plugins\GTA4.CHS" && echo [成功] 已删除 plugins\GTA4.CHS 文件夹 || (echo [失败] 删除 plugins\GTA4.CHS 文件夹失败 & set /a FAILED+=1))
 if exist "!GAME!\plugins\mapfix.asi" (del /f /q "!GAME!\plugins\mapfix.asi" && echo [成功] 已删除 plugins\mapfix.asi || (echo [失败] 删除 plugins\mapfix.asi 失败 & set /a FAILED+=1))
 echo.
 if not "!FAILED!"=="0" (
-  echo [错误] 有 !FAILED! 个文件还原失败（常见原因：游戏/Steam 正在运行、文件只读、权限不足、杀软拦截）。
+  echo [错误] 有 !FAILED! 个文件还原 / 删除失败（常见原因：游戏/Steam 正在运行、文件只读、权限不足、杀软拦截）。
   echo        请关闭游戏与 Steam 后，右键本卸载.bat 选择“以管理员身份运行”再试。
   pause
   exit /b 1
 )
-echo [完成] 已还原为原汉化补丁，专有名词恢复英文。
+echo [完成] 已还原为原版英文状态。
 pause
 exit /b 0
 
